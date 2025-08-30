@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="dashboard-container">
+            <!-- Profile Section -->
+            <div class="profile-section">   
+                <div class="profile-image" onclick="changeProfilePicture()">
+                    <!-- default avatar -->
+                    <img id="profile-img" src="images/ryota.jpg" alt="Profile Picture">
+                    <i class="fas fa-user" id="profile-icon" style="display:none;"></i>
+                </div>
+                <div class="profile-info">
+                    <h5 class="profile-name" id="profile-name" onclick="editName()">akbar</h5>
+                    <div class="profile-info-text" id="profile-info" onclick="editInfo()">Lovee Firefly</div>
+                </div>
+                <input type="file" id="file-input" class="hidden-file-input" accept="image/*" onchange="handleImageUpload(event)">
+                <input type="file" id="music-files" class="hidden-file-input" accept="audio/*" multiple onchange="handleMusicUpload(event)">
+            </div>
+
+            <!-- Real Time Clock -->
+            <div class="time-display">
+                <div class="time-box">
+                    <div class="time-value" id="hours">12</div>
+                    <div class="time-label">Jam</div>
+                </div>
+                <div class="time-box">
+                    <div class="time-value" id="minutes">34</div>
+                    <div class="time-label">Menit</div>
+                </div>
+                <div class="time-box">
+                    <div class="time-value" id="seconds">56</div>
+                    <div class="time-label">Detik</div>
+                </div>
+                <div class="time-box">
+                    <div class="time-value" id="milliseconds">789</div>
+                    <div class="time-label">Milidetik</div>
+                </div>
+            </div>
+            
+            <!-- Grid Section -->
+            <div class="grid-section">
+                <!-- Weather & Social Apps Row -->
+                <div class="grid-row">
+                    <div class="grid-item grid-small weather-section">
+                        <i class="fas fa-sun weather-icon"></i>
+                        <div id="weather-temp" style="font-size: 1.2rem; font-weight: bold;">28°C</div>
+                        <div id="weather-location" style="font-size: 0.8rem;">Bekasi</div>
+                        <div id="weather-date" style="font-size: 0.7rem; opacity: 0.8;"></div>
+                    </div>
+                    <div class="social-apps-container">
+                        <div class="grid-item social-app" onclick="openApp('whatsapp')">
+                            <i class="fab fa-whatsapp whatsapp"></i>
+                        </div>
+                        <div class="grid-item social-app" onclick="openApp('instagram')">
+                            <i class="fab fa-instagram instagram"></i>
+                        </div>
+                        <div class="grid-item social-app" onclick="openApp('tiktok')">
+                            <i class="fab fa-tiktok tiktok"></i>
+                        </div>
+                        <div class="grid-item social-app" onclick="openApp('facebook')">
+                            <i class="fab fa-facebook facebook"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Music Player -->
+                <div class="grid-item music-player">
+                    <div class="music-info">
+                        <div class="song-title" id="song-title">Select Music Files</div>
+                        <div class="artist-name" id="artist-name">Click to add music</div>
+                    </div>
+                    <div class="progress-bar" onclick="seekMusic(event)">
+                        <div class="progress" id="music-progress"></div>
+                    </div>
+                    <div class="time-info">
+                        <span id="current-time">0:00</span>
+                        <span id="total-time">0:00</span>
+                    </div>
+                    <div class="music-controls">
+                        <button class="control-btn" onclick="previousTrack()">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="play-btn" onclick="toggleMusic()">
+                            <i class="fas fa-play" id="music-play-icon"></i>
+                        </button>
+                        <button class="control-btn" onclick="nextTrack()">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <!-- <button class="control-btn" onclick="document.getElementById('music-files').click()">
+                            <i class="fas fa-folder-plus"></i>
+                        </button> -->
+                    </div>
+                    <audio id="audio-player" ontimeupdate="updateProgress()" onloadedmetadata="updateDuration()" onended="nextTrack()"></audio>
+                </div>
+                
+                <!-- Todo List -->
+                <div class="grid-item todo-section">
+                    <div class="p-3">
+                        <div class="todo-header">
+                            <h6 class="mb-0"><i class="fas fa-list-check me-2"></i>Todo List</h6>
+                            <button class="add-todo-btn" onclick="showAddTodoModal()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div id="todo-list">
+                            <!-- Todo items will be added here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timer -->
+                <div class="grid-item timer-section" id="timer-section" onclick="toggleTimer()">
+                    <i class="fas fa-stopwatch me-3" style="font-size: 2rem;"></i>
+                    <span id="timer">00:00:00</span>
+                    <audio id="alarmSound" src="audio/notif.wav" preload="auto"></audio>
+                </div>
+            </div>
+            
+            <!-- Bottom Ornaments Section -->
+            <div class="bottom-ornaments">
+                <h6 class="mb-1"><i class="fas fa-mobile-alt me-2"></i>Server Status</h6>
+                
+                <div class="ornament-grid">
+                    <!-- Battery Health -->
+                    <div class="ornament-item">
+                        <div class="battery-indicator">
+                            <div class="battery-fill" id="battery-fill"></div>
+                            <div class="battery-tip"></div>
+                        </div>
+                        <div style="font-size: 0.8rem;">Server</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;" id="battery-percentage">85%</div>
+                    </div>
+                    
+                    <!-- Storage -->
+                    <div class="ornament-item">
+                        <i class="fas fa-hdd mb-2" style="font-size: 1.5rem;"></i>
+                        <div style="font-size: 0.8rem;">Storage</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;" id="storage-info">128GB</div>
+                    </div>
+                    
+                    <!-- Network -->
+                    <div class="ornament-item">
+                        <i class="fas fa-wifi mb-2" style="font-size: 1.5rem;"></i>
+                        <div style="font-size: 0.8rem;">Network</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;" id="network-info">5G</div>
+                    </div>
+                    
+                    <!-- Temperature -->
+                    <div class="ornament-item">
+                        <i class="fas fa-thermometer-half mb-2" style="font-size: 1.5rem;"></i>
+                        <div style="font-size: 0.8rem;">Temp</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;">36°C</div>
+                    </div>
+                    
+                    <!-- Memory -->
+                    <div class="ornament-item">
+                        <i class="fas fa-memory mb-2" style="font-size: 1.5rem;"></i>
+                        <div style="font-size: 0.8rem;">Memory</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;" id="memory-info">8GB</div>
+                    </div>
+                    
+                    <!-- Security -->
+                    <div class="ornament-item">
+                        <i class="fas fa-shield-alt mb-2" style="font-size: 1.5rem;"></i>
+                        <div style="font-size: 0.8rem;">Security</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8;">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Name Edit Modal -->
+    <div class="modal fade" id="nameModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name-input" placeholder="Enter your name">
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-primary" onclick="saveName()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Edit Modal -->
+    <div class="modal fade" id="infoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Info</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Info Personal</label>
+                        <textarea class="form-control" id="info-input" rows="3" placeholder="Add some info about yourself..."></textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-primary" onclick="saveInfo()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Modal -->
+    <div class="modal fade" id="weatherModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-cloud-sun me-2"></i>Detail Cuaca</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-sun" style="font-size: 3rem; color: orange;" id="modal-weather-icon"></i>
+                        <h3 id="modal-weather-temp" class="mt-2">28°C</h3>
+                        <p id="modal-weather-location">Bekasi</p>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Kelembapan</span>
+                            <span id="modal-weather-humidity">65%</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Kecepatan Angin</span>
+                            <span id="modal-weather-wind">12 km/h</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Kondisi</span>
+                            <span id="modal-weather-desc">Cerah</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Add Todo Modal -->
+    <div class="modal fade" id="todoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambahkan Daftar Tugas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <input type="text" class="form-control" id="todo-text" placeholder="Tugas apa yang ingin kamu lakukan?">
+                    </div>
+                    <div class="row">
+                        <div class="col-4">
+                            <label class="form-label">Jam</label>
+                            <input type="number" class="form-control" id="todo-hours" placeholder="0" min="0" max="23" value="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Menit</label>
+                            <input type="number" class="form-control" id="todo-minutes" placeholder="0" min="0" max="59" value="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Detik</label>
+                            <input type="number" class="form-control" id="todo-seconds" placeholder="0" min="0" max="59" value="0">
+                        </div>
+                    </div>
+                    <div class="d-grid mt-3">
+                        <button class="btn btn-primary" onclick="addTodo()">Tambah Tugas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
